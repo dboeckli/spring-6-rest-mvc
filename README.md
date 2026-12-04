@@ -1,5 +1,13 @@
 # Spring 6 REST MVC
 
+[![Maven Build](https://github.com/dboeckli/spring-6-rest-mvc/actions/workflows/maven-build.yml/badge.svg)](https://github.com/dboeckli/spring-6-rest-mvc/actions/workflows/maven-build.yml)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-rest-mvc&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-rest-mvc)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-rest-mvc&metric=coverage)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-rest-mvc)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-rest-mvc&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-rest-mvc)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-rest-mvc&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-rest-mvc)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_spring-6-rest-mvc&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_spring-6-rest-mvc)
+
 Spring Boot 4 / Spring Framework 6 REST MVC backend exposing a Beer, Customer, and Beer-Order REST API
 secured as an OAuth2 resource server. It acts as the **order service** in a distributed
 drink-preparation saga: once an order is placed it splits drink requests over Kafka, which are
@@ -180,7 +188,7 @@ sbx MCP gateway (`--static-mcp idea,k8s,docker`).
 Allow the kit source (Codeberg without cloning):
 
 ```powershell
-sbx settings set kit.allowedSources --% "[\"docker.io/\",\"codeberg.org/dboeckli/\"]"
+sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"
 ```
 
 Start a new sandbox:
@@ -335,3 +343,8 @@ kubectl run busybox-test --rm -it \
 ```
 
 Use the actuator endpoint to verify the application is healthy via NodePort **30081**.
+
+## Credits
+
+Many thanks to **John Thompson** ([@springframeworkguru](https://github.com/springframeworkguru), [springframework.guru](https://springframework.guru))
+for his excellent Spring Framework / Spring Boot courses on Udemy.
