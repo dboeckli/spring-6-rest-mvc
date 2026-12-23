@@ -147,8 +147,10 @@ erDiagram
 | Docker          | any      |
 | Kubernetes/Helm | optional |
 
-The **OAuth2 auth-server must be running on port 9000** (`localhost:9000`) for tests and the running
-application. It is started automatically via `compose-h2.yaml` when using the default profile.
+For the running application, the **OAuth2 auth-server must be reachable on port 9000**
+(`localhost:9000`); it is started automatically via `compose-h2.yaml` when using the default profile.
+Integration tests start their required Compose services (including the auth-server) via Testcontainers
+`ComposeContainer` on dynamic ports; Docker with Compose V2 is required.
 
 ## Profiles
 
@@ -163,7 +165,7 @@ application. It is started automatically via `compose-h2.yaml` when using the de
 ./mvnw clean verify          # full build: format check, unit + IT tests, JaCoCo, Helm lint/template
 ./mvnw clean install         # verify + build local Docker image + Helm package
 ./mvnw test                  # unit tests only (surefire, *Test)
-./mvnw verify                # integration tests only (failsafe, *IT)
+./mvnw verify                # unit + integration tests (surefire + failsafe, *IT)
 ./mvnw test -Dtest=BeerControllerTest              # single test class
 ./mvnw test -Dtest=BeerControllerTest#methodName   # single test method
 ./mvnw spotless:apply        # auto-fix pom/markdown/json/yaml/shell formatting
@@ -172,6 +174,17 @@ application. It is started automatically via `compose-h2.yaml` when using the de
 
 > Formatting is enforced at build time. Run both `spotless:apply` and `spring-javaformat:apply`
 > before committing if the build fails at the `validate` phase.
+
+### Integration tests (Testcontainers)
+
+- `*IT` tests start the needed services from `compose.yaml` via Testcontainers `ComposeContainer`
+  (`ComposeTestSupport`): isolated Compose project per test class, dynamic host ports, dynamic
+  Kafka/Auth-Server properties.
+- H2-based integration tests ignore the `mysql` service; `MySqlIT`/`MySql2IT` use Testcontainers
+  `MySQLContainer` directly.
+- `OrderPlacedListenerTest` uses `@EmbeddedKafka` and requires no Compose services.
+- Spring Boot Docker Compose is disabled in tests (`spring.docker.compose.skip.in-tests: true`); it
+  remains active for local application runs.
 
 ## Sandbox (local dev environment)
 

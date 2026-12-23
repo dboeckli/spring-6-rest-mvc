@@ -50,10 +50,13 @@ is needed here. On a normal host (Windows/CI) this does not apply either.
   `httpBasic(wrong...)` to assert 401.
 - Mutating ITs are `@SpringBootTest` + `@ActiveProfiles("test")` + `@Transactional @Rollback(true)`
   so tests do not pollute each other.
-- `verify` needs **Docker**: the `test` profile auto-starts `compose-h2.yaml` (Kafka + auth-server on
-  `:9000`) during ITs, and the MySQL ITs (`MySqlIT`, `MySql2IT`) use Testcontainers.
+- `verify` needs **Docker with Compose V2**: ITs start the required services from `compose.yaml` via
+  Testcontainers `ComposeContainer` (`ComposeTestSupport`, isolated project per class, dynamic host
+  ports and Kafka/Auth-Server properties). H2-based ITs ignore `mysql`; `MySqlIT`/`MySql2IT` use
+  Testcontainers `MySQLContainer`. `spring.docker.compose.skip.in-tests: true` is set in the main
+  configs; tests must not use `spring.docker.compose.*`.
 - The Kafka test (`OrderPlacedListenerTest`) uses `@EmbeddedKafka` + profile `embedded_kafka_test`
-  (compose skipped) and is designed to run last.
+  (no Compose startup) and is designed to run last.
 - A custom `TestClassOrderer` sorts test classes (unit → IT → Kafka test last) and `LocaleExtension`
   is auto-registered to force `Locale.US`. Do not add a global locale again.
 - Bean-validation message order is nondeterministic, so tests assert with `Matchers.either(...)`.
