@@ -4,27 +4,27 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
-import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 @Component
 @Slf4j
 public class AuthServerHealthIndicator implements HealthIndicator {
 
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
 
     private final String authServerUrl;
 
-    public AuthServerHealthIndicator(@Value("${security.auth-server-health-url}") String authServerUrl) {
-        this.restTemplate = new RestTemplateBuilder().build();
+    public AuthServerHealthIndicator(RestClient.Builder restClientBuilder,
+            @Value("${security.auth-server-health-url}") String authServerUrl) {
+        this.restClient = restClientBuilder.build();
         this.authServerUrl = authServerUrl;
     }
 
     @Override
     public Health health() {
         try {
-            String response = restTemplate.getForObject(authServerUrl + "/actuator/health", String.class);
+            String response = restClient.get().uri(authServerUrl + "/actuator/health").retrieve().body(String.class);
             if (response != null && response.contains("\"status\":\"UP\"")) {
                 return Health.up().build();
             }
