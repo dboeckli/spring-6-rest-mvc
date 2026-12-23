@@ -23,17 +23,13 @@ spring:
     cache-names: "beerCache,beerListCache,customerCache,customerListCache"
 
   kafka:
-    bootstrap-servers: "localhost:29092"
     admin:
-      properties:
-        bootstrap.servers: "localhost:29092"
       auto-create: false
     template:
       observation-enabled: true
     listener:
       observation-enabled: true
     consumer:
-      bootstrap-servers: "localhost:29092"
       group-id: sfg
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -43,15 +39,6 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-
-  docker:
-    compose:
-      enabled: true
-      file: compose-h2.yaml
-      stop:
-        command: down
-      skip:
-        in-tests: false
 
 management:
   health:
@@ -137,7 +124,6 @@ springdoc:
       client-secret: secret
 
 security:
-  auth-server-health-url: http://localhost:9000
   cors:
     allowed-origins:
       - http://localhost:8080 # gateway project runs on port 8080
