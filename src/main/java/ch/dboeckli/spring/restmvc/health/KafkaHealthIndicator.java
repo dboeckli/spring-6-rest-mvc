@@ -6,6 +6,7 @@ import org.apache.kafka.clients.admin.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
+import org.springframework.context.annotation.Profile;
 import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
@@ -16,6 +17,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 @Component
+@Profile("!openapi")
 @Slf4j
 public class KafkaHealthIndicator implements HealthIndicator {
 
@@ -25,25 +27,42 @@ public class KafkaHealthIndicator implements HealthIndicator {
 
     private final String kafkaBootstrapServers;
 
-    private final AdminClient adminClient;
+    private final KafkaAdmin kafkaAdmin;
+
+    private AdminClient adminClient;
 
     private boolean wasDownLastCheck = true;
 
     public KafkaHealthIndicator(KafkaTemplate<String, Object> kafkaTemplate, KafkaAdmin kafkaAdmin,
             @Value("${spring.kafka.bootstrap-servers}") String kafkaBootstrapServers) {
         this.kafkaTemplate = kafkaTemplate;
+        this.kafkaAdmin = kafkaAdmin;
         this.kafkaBootstrapServers = kafkaBootstrapServers;
-        this.adminClient = AdminClient.create(kafkaAdmin.getConfigurationProperties());
     }
 
     @PreDestroy
     void shutdown() {
+        AdminClient client = this.adminClient;
+        if (client == null) {
+            return;
+        }
         try {
-            adminClient.close();
+            client.close();
         }
         catch (Exception e) {
             log.error("Failed to close Kafka AdminClient cleanly", e);
         }
+    }
+
+    protected AdminClient createAdminClient() {
+        return AdminClient.create(this.kafkaAdmin.getConfigurationProperties());
+    }
+
+    private synchronized AdminClient adminClient() {
+        if (this.adminClient == null) {
+            this.adminClient = createAdminClient();
+        }
+        return this.adminClient;
     }
 
     @Override
@@ -62,12 +81,13 @@ public class KafkaHealthIndicator implements HealthIndicator {
             DescribeClusterResult describeCluster;
             Collection<TopicListing> topics;
 
+            AdminClient client = adminClient();
             ListGroupsOptions listGroupsOptions = new ListGroupsOptions().timeoutMs(1000);
-            ListGroupsResult listGroupsResult = adminClient.listGroups(listGroupsOptions);
+            ListGroupsResult listGroupsResult = client.listGroups(listGroupsOptions);
             groups = listGroupsResult.all().get(5, TimeUnit.SECONDS);
 
-            describeCluster = adminClient.describeCluster(new DescribeClusterOptions().timeoutMs(1000));
-            ListTopicsResult topicsResult = adminClient.listTopics();
+            describeCluster = client.describeCluster(new DescribeClusterOptions().timeoutMs(1000));
+            ListTopicsResult topicsResult = client.listTopics();
             topics = topicsResult.listings().get(5, TimeUnit.SECONDS);
 
             if (wasDownLastCheck) {

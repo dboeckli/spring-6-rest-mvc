@@ -1,5 +1,12 @@
 package ch.dboeckli.spring.restmvc.tracing;
 
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.containers.ComposeContainer;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import ch.dboeckli.spring.restmvc.test.config.ComposeTestSupport;
 import ch.dboeckli.spring.restmvc.event.listener.BeerCreatedListener;
 import ch.dboeckli.spring.restmvc.rest.controller.BeerController;
 import ch.guru.springframework.spring6restmvcapi.dto.BeerDTO;
@@ -37,10 +44,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @ActiveProfiles("test")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @AutoConfigureMockMvc
 @AutoConfigureTracing
+@Testcontainers
 public class LogTracingIT {
+
+    @Container
+    static final ComposeContainer COMPOSE_CONTAINER = ComposeTestSupport.composeContainer(LogTracingIT.class)
+        .withServices(ComposeTestSupport.KAFKA_SERVICE, ComposeTestSupport.AUTH_SERVER_SERVICE)
+        .withExposedService(ComposeTestSupport.KAFKA_SERVICE, ComposeTestSupport.KAFKA_PORT, Wait.forHealthcheck())
+        .withExposedService(ComposeTestSupport.AUTH_SERVER_SERVICE, ComposeTestSupport.AUTH_SERVER_PORT,
+                Wait.forHttp("/actuator/health/readiness").forPort(ComposeTestSupport.AUTH_SERVER_PORT));
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        ComposeTestSupport.registerProperties(registry, COMPOSE_CONTAINER);
+    }
 
     @Autowired
     MockMvc mockMvc;

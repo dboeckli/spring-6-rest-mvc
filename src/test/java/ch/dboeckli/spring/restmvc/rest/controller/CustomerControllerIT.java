@@ -1,5 +1,12 @@
 package ch.dboeckli.spring.restmvc.rest.controller;
 
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.containers.ComposeContainer;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import ch.dboeckli.spring.restmvc.test.config.ComposeTestSupport;
 import ch.dboeckli.spring.restmvc.entity.Customer;
 import ch.dboeckli.spring.restmvc.mapper.CustomerMapper;
 import ch.dboeckli.spring.restmvc.repository.BeerOrderRepository;
@@ -24,8 +31,21 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@Testcontainers
 class CustomerControllerIT {
+
+    @Container
+    static final ComposeContainer COMPOSE_CONTAINER = ComposeTestSupport.composeContainer(CustomerControllerIT.class)
+        .withServices(ComposeTestSupport.KAFKA_SERVICE, ComposeTestSupport.AUTH_SERVER_SERVICE)
+        .withExposedService(ComposeTestSupport.KAFKA_SERVICE, ComposeTestSupport.KAFKA_PORT, Wait.forHealthcheck())
+        .withExposedService(ComposeTestSupport.AUTH_SERVER_SERVICE, ComposeTestSupport.AUTH_SERVER_PORT,
+                Wait.forHttp("/actuator/health/readiness").forPort(ComposeTestSupport.AUTH_SERVER_PORT));
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        ComposeTestSupport.registerProperties(registry, COMPOSE_CONTAINER);
+    }
 
     @Autowired
     CustomerController customerController;

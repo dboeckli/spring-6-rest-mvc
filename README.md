@@ -147,8 +147,10 @@ erDiagram
 | Docker          | any      |
 | Kubernetes/Helm | optional |
 
-The **OAuth2 auth-server must be running on port 9000** (`localhost:9000`) for tests and the running
-application. It is started automatically via `compose-h2.yaml` when using the default profile.
+For the running application, the **OAuth2 auth-server must be reachable on port 9000**
+(`localhost:9000`); it is started automatically via `compose.yaml` when using the default profile.
+Integration tests start their required Compose services (including the auth-server) via Testcontainers
+`ComposeContainer` on dynamic ports; Docker with Compose V2 is required.
 
 ## Profiles
 
@@ -163,7 +165,7 @@ application. It is started automatically via `compose-h2.yaml` when using the de
 ./mvnw clean verify          # full build: format check, unit + IT tests, JaCoCo, Helm lint/template
 ./mvnw clean install         # verify + build local Docker image + Helm package
 ./mvnw test                  # unit tests only (surefire, *Test)
-./mvnw verify                # integration tests only (failsafe, *IT)
+./mvnw verify                # unit + integration tests (surefire + failsafe, *IT)
 ./mvnw test -Dtest=BeerControllerTest              # single test class
 ./mvnw test -Dtest=BeerControllerTest#methodName   # single test method
 ./mvnw spotless:apply        # auto-fix pom/markdown/json/yaml/shell formatting
@@ -173,10 +175,21 @@ application. It is started automatically via `compose-h2.yaml` when using the de
 > Formatting is enforced at build time. Run both `spotless:apply` and `spring-javaformat:apply`
 > before committing if the build fails at the `validate` phase.
 
+### Integration tests (Testcontainers)
+
+- `*IT` tests start the needed services from `compose.yaml` via Testcontainers `ComposeContainer`
+  (`ComposeTestSupport`): isolated Compose project per test class, dynamic host ports, dynamic
+  Kafka/Auth-Server properties.
+- H2-based integration tests ignore the `mysql` service; `MySqlIT`/`MySql2IT` use Testcontainers
+  `MySQLContainer` directly.
+- `OrderPlacedListenerTest` uses `@EmbeddedKafka` and requires no Compose services.
+- Spring Boot Docker Compose is disabled in tests (`spring.docker.compose.skip.in-tests: true`); it
+  remains active for local application runs.
+
 ## Sandbox (local dev environment)
 
 The sandbox consists of the app (Spring Boot, port 8081) plus an auth-server (port 9000), Kafka and the
-cold/cool/icecold drink micro-services, provided by `compose-h2.yaml`. The services start automatically
+cold/cool/icecold drink micro-services, provided by `compose.yaml`. The services start automatically
 via `spring.docker.compose.enabled=true` when the app boots, so usually one step is enough.
 
 ### Start the sandbox (opencode-sandbox-kit)
@@ -216,10 +229,13 @@ Start the application via one of the two IntelliJ run configurations:
 | `SpringRestMvcApplication With H2` | default | H2       |
 | `SpringRestMvcApplication mysql`   | `mysql` | MySQL    |
 
-Spring Boot Docker Compose auto-starts the matching compose file on startup:
+Spring Boot Docker Compose auto-starts services from `compose.yaml` via Compose profiles:
 
-- `compose-h2.yaml` (default) — Kafka, auth-server + cold/cool/icecold micro-services
-- `compose.yaml` (`mysql`) — MySQL, Kafka, auth-server + cold/cool/icecold micro-services
+- default profile (H2): Compose profile `app` — Kafka, auth-server + cold/cool/icecold micro-services
+  (no MySQL container; the app uses in-memory H2).
+- `mysql` profile: Compose profiles `app` + `mysql` — additionally starts the MySQL container.
+- OpenAPI build (`spring-boot:start`): Spring profile `openapi` activates no Compose services, so no
+  containers are started for `/v3/api-docs` generation.
 
 ### Endpoints
 

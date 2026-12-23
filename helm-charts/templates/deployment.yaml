@@ -101,6 +101,8 @@ spec:
 
             - name: SPRING_PROFILES_ACTIVE
               value: {{ .Values.spring.profiles.active | default "local" }}
+            - name: SPRING_DOCKER_COMPOSE_ENABLED
+              value: "false"
             - name: SPRING_LIQUIBASE_ENABLED
               value: "false"
             - name: SPRING_FLYWAY_ENABLED

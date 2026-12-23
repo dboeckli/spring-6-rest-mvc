@@ -80,9 +80,14 @@ spring:
   docker:
     compose:
       enabled: true
-      file: compose-h2.yaml
+      file: compose.yaml
+      profiles:
+        active:
+          - app
       stop:
         command: down
+      skip:
+        in-tests: true
 
 management:
   health:

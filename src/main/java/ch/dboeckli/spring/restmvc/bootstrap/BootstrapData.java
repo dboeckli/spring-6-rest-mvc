@@ -16,6 +16,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Caching;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ResourceUtils;
@@ -26,6 +27,7 @@ import java.math.BigDecimal;
 import java.util.*;
 
 @Component
+@Profile("!openapi")
 @RequiredArgsConstructor
 @Slf4j
 public class BootstrapData implements CommandLineRunner {
