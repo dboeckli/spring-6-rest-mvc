@@ -148,7 +148,7 @@ erDiagram
 | Kubernetes/Helm | optional |
 
 For the running application, the **OAuth2 auth-server must be reachable on port 9000**
-(`localhost:9000`); it is started automatically via `compose-h2.yaml` when using the default profile.
+(`localhost:9000`); it is started automatically via `compose.yaml` when using the default profile.
 Integration tests start their required Compose services (including the auth-server) via Testcontainers
 `ComposeContainer` on dynamic ports; Docker with Compose V2 is required.
 
@@ -189,7 +189,7 @@ Integration tests start their required Compose services (including the auth-serv
 ## Sandbox (local dev environment)
 
 The sandbox consists of the app (Spring Boot, port 8081) plus an auth-server (port 9000), Kafka and the
-cold/cool/icecold drink micro-services, provided by `compose-h2.yaml`. The services start automatically
+cold/cool/icecold drink micro-services, provided by `compose.yaml`. The services start automatically
 via `spring.docker.compose.enabled=true` when the app boots, so usually one step is enough.
 
 ### Start the sandbox (opencode-sandbox-kit)
@@ -229,10 +229,9 @@ Start the application via one of the two IntelliJ run configurations:
 | `SpringRestMvcApplication With H2` | default | H2       |
 | `SpringRestMvcApplication mysql`   | `mysql` | MySQL    |
 
-Spring Boot Docker Compose auto-starts the matching compose file on startup:
-
-- `compose-h2.yaml` (default) — Kafka, auth-server + cold/cool/icecold micro-services
-- `compose.yaml` (`mysql`) — MySQL, Kafka, auth-server + cold/cool/icecold micro-services
+Spring Boot Docker Compose auto-starts `compose.yaml` on startup (MySQL, Kafka, auth-server +
+cold/cool/icecold micro-services). With the default profile the app itself uses the in-memory H2
+database and the MySQL container is not used; the `mysql` profile uses it.
 
 ### Endpoints
 

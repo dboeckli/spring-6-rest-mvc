@@ -80,7 +80,7 @@ spring:
   docker:
     compose:
       enabled: true
-      file: compose-h2.yaml
+      file: compose.yaml
       stop:
         command: down
       skip:

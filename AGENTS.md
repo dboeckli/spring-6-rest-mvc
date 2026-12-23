@@ -78,10 +78,11 @@ is needed here. On a normal host (Windows/CI) this does not apply either.
 
 ## Running locally
 
-- Default profile: `spring.docker.compose` auto-starts `compose-h2.yaml` (Kafka + auth-server) on
-  boot. Auth-server must be reachable on `:9000` for the app to start cleanly.
-- Profile `mysql`: uses `compose.yaml` (MySQL + Kafka + auth-server) and enables Flyway; DDL is
-  validated against `db/migration` scripts.
+- Default profile: `spring.docker.compose` auto-starts `compose.yaml` (MySQL + Kafka + auth-server +
+  drink microservices) on boot; the app uses in-memory H2 and ignores the MySQL container. Auth-server
+  must be reachable on `:9000` for the app to start cleanly.
+- Profile `mysql`: also uses `compose.yaml` and enables Flyway; DDL is validated against
+  `db/migration` scripts.
 - Manual API testing: IntelliJ HTTP files in `restRequest/` with environments in
   `http-client.env.json` (`local` 8081, `k8s` 30081); client-credentials `messaging-client`/`secret`.
 
