@@ -54,9 +54,13 @@ public class KafkaHealthIndicator implements HealthIndicator {
         }
     }
 
+    protected AdminClient createAdminClient() {
+        return AdminClient.create(this.kafkaAdmin.getConfigurationProperties());
+    }
+
     private synchronized AdminClient adminClient() {
         if (this.adminClient == null) {
-            this.adminClient = AdminClient.create(this.kafkaAdmin.getConfigurationProperties());
+            this.adminClient = createAdminClient();
         }
         return this.adminClient;
     }

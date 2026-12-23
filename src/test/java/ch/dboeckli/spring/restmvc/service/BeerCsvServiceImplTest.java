@@ -9,6 +9,7 @@ import java.io.FileNotFoundException;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class BeerCsvServiceImplTest {
 
@@ -20,6 +21,15 @@ class BeerCsvServiceImplTest {
         List<BeerCSVRecord> beerCSVRecordList = beerCsvService.convertCSV(file);
 
         assertThat(beerCSVRecordList).hasSize(500);
+    }
+
+    @Test
+    void convertCSVWrapsFileNotFoundInRuntimeException() {
+        BeerCsvService beerCsvService = new BeerCsvServiceImpl();
+        File missingFile = new File("does-not-exist.csv");
+
+        assertThatThrownBy(() -> beerCsvService.convertCSV(missingFile)).isInstanceOf(RuntimeException.class)
+            .hasCauseInstanceOf(FileNotFoundException.class);
     }
 
 }
