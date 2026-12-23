@@ -229,9 +229,13 @@ Start the application via one of the two IntelliJ run configurations:
 | `SpringRestMvcApplication With H2` | default | H2       |
 | `SpringRestMvcApplication mysql`   | `mysql` | MySQL    |
 
-Spring Boot Docker Compose auto-starts `compose.yaml` on startup (MySQL, Kafka, auth-server +
-cold/cool/icecold micro-services). With the default profile the app itself uses the in-memory H2
-database and the MySQL container is not used; the `mysql` profile uses it.
+Spring Boot Docker Compose auto-starts services from `compose.yaml` via Compose profiles:
+
+- default profile (H2): Compose profile `app` — Kafka, auth-server + cold/cool/icecold micro-services
+  (no MySQL container; the app uses in-memory H2).
+- `mysql` profile: Compose profiles `app` + `mysql` — additionally starts the MySQL container.
+- OpenAPI build (`spring-boot:start`): Spring profile `openapi` activates no Compose services, so no
+  containers are started for `/v3/api-docs` generation.
 
 ### Endpoints
 

@@ -81,6 +81,9 @@ spring:
     compose:
       enabled: true
       file: compose.yaml
+      profiles:
+        active:
+          - app
       stop:
         command: down
       skip:

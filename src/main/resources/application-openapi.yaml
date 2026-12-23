@@ -1,0 +1,16 @@
+spring:
+  docker:
+    compose:
+      profiles:
+        active:
+          - openapi
+
+  devtools:
+    restart:
+      enabled: false
+
+  kafka:
+    admin:
+      auto-create: false
+    listener:
+      auto-startup: false

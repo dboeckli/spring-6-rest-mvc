@@ -1,6 +1,8 @@
 services:
   mysql:
     image: 'mysql:26.10.0'
+    profiles:
+      - mysql
     environment:
       - 'MYSQL_DATABASE=restmvcdb'
       - 'MYSQL_USER=restadmin'
@@ -16,6 +18,8 @@ services:
       start_period: 5s
 
   kafka:
+    profiles:
+      - app
     image: apache/kafka:4.4.0
     environment:
       KAFKA_PROCESS_ROLES: broker,controller
@@ -45,6 +49,8 @@ services:
       start_period: 5s
 
   auth-server:
+    profiles:
+      - app
     image: domboeckli/spring-6-auth-server:0.0.11-snapshot
     ports:
       - "${AUTH_SERVER_HOST_PORT:-9000}:9000"
@@ -57,6 +63,8 @@ services:
   # Each service overrides its Kafka bootstrap (default is [::1]:29092) to the in-network broker
   # and disables Spring Boot Docker Compose (it must not spawn its own broker inside the container).
   cold-micro-service:
+    profiles:
+      - app
     image: domboeckli/spring-6-cold-micro-service:0.0.1-snapshot
     depends_on:
       kafka:
@@ -68,6 +76,8 @@ services:
       SPRING_APPLICATION_JSON: '{"spring":{"kafka":{"bootstrap-servers":"kafka:9092","admin":{"properties":{"bootstrap-servers":"kafka:9092"}},"consumer":{"bootstrap-servers":"kafka:9092"},"producer":{"bootstrap-servers":"kafka:9092"}}}}'
 
   cool-micro-service:
+    profiles:
+      - app
     image: domboeckli/spring-6-cool-micro-service:0.0.1-snapshot
     depends_on:
       kafka:
@@ -79,6 +89,8 @@ services:
       SPRING_APPLICATION_JSON: '{"spring":{"kafka":{"bootstrap-servers":"kafka:9092","admin":{"properties":{"bootstrap-servers":"kafka:9092"}},"consumer":{"bootstrap-servers":"kafka:9092"},"producer":{"bootstrap-servers":"kafka:9092"}}}}'
 
   icecold-micro-service:
+    profiles:
+      - app
     image: domboeckli/spring-6-icecold-micro-service:0.0.1-snapshot
     depends_on:
       kafka:
@@ -93,6 +105,8 @@ services:
   # /actuator/health/readiness with UP (mirrors the busybox pattern used in spring-6-gateway).
   # Kafka is implicitly gated: the microservices only become ready after the broker is healthy.
   busybox:
+    profiles:
+      - app
     image: busybox:1.38.0
     depends_on:
       auth-server:

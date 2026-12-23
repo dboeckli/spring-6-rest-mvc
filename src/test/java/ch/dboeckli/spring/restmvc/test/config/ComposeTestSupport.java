@@ -43,6 +43,10 @@ public final class ComposeTestSupport {
 
     private static final String PROJECT_NAME = "spring-6-rest-mvc";
 
+    private static final String COMPOSE_PROFILES_ENV = "COMPOSE_PROFILES";
+
+    private static final String COMPOSE_PROFILES = "app,mysql";
+
     private static final String KAFKA_HOST_PORT_ENV = "KAFKA_HOST_PORT";
 
     private static final String KAFKA_ADVERTISED_HOST_ENV = "KAFKA_ADVERTISED_HOST";
@@ -64,6 +68,7 @@ public final class ComposeTestSupport {
         Set<Integer> reservedPorts = new HashSet<>();
         String dockerHostIpAddress = DockerClientFactory.instance().dockerHostIpAddress();
         return new ComposeContainer(projectName(testClass), new File("compose.yaml"))
+            .withEnv(COMPOSE_PROFILES_ENV, COMPOSE_PROFILES)
             .withEnv(KAFKA_HOST_PORT_ENV, String.valueOf(findAvailableTcpPort(reservedPorts)))
             .withEnv(KAFKA_ADVERTISED_HOST_ENV, dockerHostIpAddress)
             .withEnv(AUTH_SERVER_HOST_PORT_ENV, String.valueOf(findAvailableTcpPort(reservedPorts)))
