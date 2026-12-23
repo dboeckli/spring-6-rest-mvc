@@ -1,5 +1,12 @@
 package ch.dboeckli.spring.restmvc.health;
 
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.containers.ComposeContainer;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import ch.dboeckli.spring.restmvc.test.config.ComposeTestSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,13 +26,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest
 @AutoConfigureMockMvc
 @AutoConfigureMetrics
 @Slf4j
 @ActiveProfiles("test")
+@Testcontainers
 class ActuatorInfoIT {
+
+    @Container
+    static final ComposeContainer COMPOSE_CONTAINER = ComposeTestSupport.composeContainer(ActuatorInfoIT.class)
+        .withServices(ComposeTestSupport.KAFKA_SERVICE, ComposeTestSupport.AUTH_SERVER_SERVICE,
+                ComposeTestSupport.COLD_MICROSERVICE_SERVICE, ComposeTestSupport.COOL_MICROSERVICE_SERVICE,
+                ComposeTestSupport.ICECOLD_MICROSERVICE_SERVICE)
+        .withExposedService(ComposeTestSupport.KAFKA_SERVICE, ComposeTestSupport.KAFKA_PORT, Wait.forHealthcheck())
+        .withExposedService(ComposeTestSupport.AUTH_SERVER_SERVICE, ComposeTestSupport.AUTH_SERVER_PORT,
+                Wait.forHttp("/actuator/health/readiness").forPort(ComposeTestSupport.AUTH_SERVER_PORT));
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        ComposeTestSupport.registerProperties(registry, COMPOSE_CONTAINER);
+    }
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
@@ -68,7 +90,7 @@ class ActuatorInfoIT {
             .andExpect(jsonPath("$.details.kafkaResponse").value("Topic: health-check, Partition: 0, Offset: 0"))
             .andExpect(jsonPath("$.details.clusterId").isNotEmpty())
             .andExpect(jsonPath("$.details.nodes").isArray())
-            .andExpect(jsonPath("$.details.nodes[0]").value("localhost:29092"))
+            .andExpect(jsonPath("$.details.nodes[0]").value(bootstrapServers))
             .andExpect(jsonPath("$.details.consumerGroups").isArray())
             .andExpect(jsonPath("$.details.consumerGroups")
                 .value(hasItems("DrinkSplitterRouter", "drinkPreparedListener", "KafkaIntegrationTest")))
